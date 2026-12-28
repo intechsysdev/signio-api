@@ -35,8 +35,9 @@ Signio.API/Data/ConfigCompanias.json
 *.pubxml
 *.publishsettings
 
-# Servicio de Windows: es otra solucion y no hace parte de este repo
-/SignioWS/
+# SignioWS: copiar App.example.config como App.config y poner usuario y clave
+SignioWS/App.config
+SignioWS/packages/
 
 # Pruebas y registros
 TestResults/
