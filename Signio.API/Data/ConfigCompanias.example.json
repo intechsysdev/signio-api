@@ -1,0 +1,24 @@
+[
+  {
+    "Tenant": "RE",
+    "FromSMS": "<FromSMS>",
+    "URLSignio": "<URLSignio>",
+    "TokenSignio": "<TokenSignio>",
+    "TokenInfobip": "<TokenInfobip>",
+    "MensajeInicio": "<MensajeInicio>",
+    "MensajeFin": "<MensajeFin>",
+    "CanalEnvio": "SMS",
+    "PlantillaWhatsApp": "onboarding_inicio"
+  },
+  {
+    "Tenant": "KR",
+    "FromSMS": "<FromSMS>",
+    "URLSignio": "<URLSignio>",
+    "TokenSignio": "<TokenSignio>",
+    "TokenInfobip": "<TokenInfobip>",
+    "MensajeInicio": "<MensajeInicio>",
+    "MensajeFin": "<MensajeFin>",
+    "CanalEnvio": "SMS",
+    "PlantillaWhatsApp": "onboarding_inicio"
+  }
+]

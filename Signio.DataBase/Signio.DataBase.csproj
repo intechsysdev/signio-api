@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="IBM.EntityFrameworkCore" Version="5.0.0.500" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Signio.Models\Signio.Models.csproj" />
+  </ItemGroup>
+
+</Project>

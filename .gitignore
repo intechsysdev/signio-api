@@ -1,0 +1,43 @@
+# Compilacion
+bin/
+obj/
+out/
+publish/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.rsuser
+.vscode/
+
+# Enlaces de TFS
+*.vssscc
+*.vspscc
+$tf/
+.tf/
+
+# Configuracion con secretos: usar los *.example.json como plantilla
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+!appsettings.Development.json
+Signio.API/Data/ConfigCompanias.json
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Perfiles de publicacion (servidores y rutas propias de cada equipo)
+*.pubxml
+*.publishsettings
+
+# Servicio de Windows: es otra solucion y no hace parte de este repo
+/SignioWS/
+
+# Pruebas y registros
+TestResults/
+*.log

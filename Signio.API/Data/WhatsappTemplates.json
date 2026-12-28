@@ -1,0 +1,34 @@
+[
+  {
+    "Name": "onboarding_inicio",
+    "Tenant": "RE",
+    "TemplateId": "",
+    "ElementName": "",
+    "Language": "es",
+    "Category": "UTILITY",
+    "Body": "Hola {{1}}, te invitamos a vincularte de forma 100% electronica. Ingresa aqui: {{2}}",
+    "ParamNames": [ "nombrecliente", "urlformulario" ],
+    "HeaderType": "none",
+    "HeaderUrl": "",
+    "HeaderFilename": "",
+    "Enabled": false,
+    "Description": "Plantilla de ejemplo. Completar TemplateId con el uuid que entrega Gupshup y habilitarla.",
+    "UpdatedAt": ""
+  },
+  {
+    "Name": "onboarding_inicio",
+    "Tenant": "KR",
+    "TemplateId": "",
+    "ElementName": "",
+    "Language": "es",
+    "Category": "UTILITY",
+    "Body": "Hola {{1}}, te invitamos a vincularte de forma 100% electronica. Ingresa aqui: {{2}}",
+    "ParamNames": [ "nombrecliente", "urlformulario" ],
+    "HeaderType": "none",
+    "HeaderUrl": "",
+    "HeaderFilename": "",
+    "Enabled": false,
+    "Description": "Plantilla de ejemplo. Completar TemplateId con el uuid que entrega Gupshup y habilitarla.",
+    "UpdatedAt": ""
+  }
+]
