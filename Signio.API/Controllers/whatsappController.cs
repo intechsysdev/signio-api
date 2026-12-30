@@ -9,9 +9,7 @@ using System.Threading.Tasks;
 
 namespace Signio.API.Controllers
 {
-    /// <summary>
-    /// Controlador para el envio de mensajes de WhatsApp a traves de Gupshup.
-    /// </summary>
+    /// <summary>Envío de mensajes de WhatsApp por medio de Gupshup.</summary>
     [Authorize]
     [Route("api/v1/[controller]")]
     [ApiController]
@@ -24,11 +22,30 @@ namespace Signio.API.Controllers
             _gupshupService = gupshupService;
         }
 
-        /// <summary>
-        /// Endpoint generico de envio de plantillas. Recibe el payload con el destino,
-        /// la plantilla (TemplateId o TemplateName) y los parametros, ya sea por posicion
-        /// (Params) o por nombre (Values).
-        /// </summary>
+        /// <summary>Enviar una plantilla</summary>
+        /// <remarks>
+        /// Envía una plantilla aprobada a un número. Es la forma de escribirle a alguien que no ha escrito
+        /// antes.
+        ///
+        /// 1. Indique la plantilla con `templateName` (el nombre configurado en Signio) o con `templateId` (el que asigna Gupshup).
+        /// 2. Envíe los datos en orden con `params`, o por nombre con `values`.
+        /// 3. Para que Signio siga la entrega, incluya `compania` y `codigoCliente`.
+        ///
+        /// ```json
+        /// {
+        ///   "tenant": "RE",
+        ///   "destination": "573001234567",
+        ///   "templateName": "onboarding_inicio",
+        ///   "values": {
+        ///     "nombrecliente": "Ana Pérez",
+        ///     "urlformulario": "https://ejemplo.com/formulario"
+        ///   }
+        /// }
+        /// ```
+        ///
+        /// Una respuesta con `success` en `true` significa que Gupshup aceptó el mensaje, no que ya se entregó.
+        /// Si algo falla, responde 400 con el motivo en `errorMessage`.
+        /// </remarks>
         [HttpPost]
         [Route("send/template")]
         [ProducesResponseType(typeof(GupshupApiResult), 200)]
@@ -40,13 +57,17 @@ namespace Signio.API.Controllers
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        /// <summary>
-        /// Envio masivo de una misma plantilla a varios destinos. Devuelve el resultado
-        /// individual de cada envio.
-        /// </summary>
+        /// <summary>Enviar plantillas a varios números</summary>
+        /// <remarks>
+        /// Recibe una lista de envíos con el mismo formato de `send/template` y los procesa uno por uno.
+        ///
+        /// Responde 200 aunque alguno falle: revise `success` en cada resultado. Vienen en el mismo orden en
+        /// que se enviaron.
+        /// </remarks>
         [HttpPost]
         [Route("send/template/bulk")]
         [ProducesResponseType(typeof(List<GupshupApiResult>), 200)]
+        [ProducesResponseType(typeof(GupshupApiResult), 400)]
         public async Task<IActionResult> SendTemplateBulk([FromBody] List<GupshupTemplateRequest> requests)
         {
             if (requests == null || requests.Count == 0)
@@ -64,13 +85,15 @@ namespace Signio.API.Controllers
             return Ok(results);
         }
 
-        /// <summary>
-        /// Envio de un mensaje de texto libre. Solo aplica dentro de la ventana de
-        /// sesion de 24 horas posterior al ultimo mensaje del usuario.
-        /// </summary>
+        /// <summary>Enviar un texto libre</summary>
+        /// <remarks>
+        /// Solo funciona si la persona escribió en las últimas 24 horas. Fuera de ese plazo WhatsApp no lo
+        /// entrega: use una plantilla.
+        /// </remarks>
         [HttpPost]
         [Route("send/text")]
         [ProducesResponseType(typeof(GupshupApiResult), 200)]
+        [ProducesResponseType(typeof(GupshupApiResult), 400)]
         public async Task<IActionResult> SendText([FromBody] GupshupTextRequest request)
         {
             var result = await _gupshupService.SendTextAsync(request);
@@ -78,12 +101,14 @@ namespace Signio.API.Controllers
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        /// <summary>
-        /// Registra el opt-in de un numero en el App de Gupshup.
-        /// </summary>
+        /// <summary>Registrar que una persona aceptó recibir mensajes</summary>
+        /// <remarks>
+        /// Marca el número como autorizado en Gupshup. Hágalo solo si la persona ya dio su autorización.
+        /// </remarks>
         [HttpPost]
         [Route("optin")]
         [ProducesResponseType(typeof(GupshupApiResult), 200)]
+        [ProducesResponseType(typeof(GupshupApiResult), 400)]
         public async Task<IActionResult> OptIn([FromBody] GupshupOptInRequest request)
         {
             var result = await _gupshupService.OptInAsync(request);
@@ -91,12 +116,13 @@ namespace Signio.API.Controllers
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        /// <summary>
-        /// Consulta la configuracion efectiva de Gupshup para un tenant: appsettings
-        /// mas las variables de la compania en Seguridad.API. La ApiKey se devuelve
-        /// enmascarada, solo sirve para verificar que quedo configurada.
-        /// </summary>
-        /// <param string="tenant"></param>
+        /// <summary>Revisar la configuración de WhatsApp de una compañía</summary>
+        /// <remarks>
+        /// Muestra con qué número y qué aplicación se enviarían los mensajes, y si está habilitada. Si no lo
+        /// está, el motivo viene en `disabledReason`. Es lo primero que conviene mirar cuando un envío falla.
+        ///
+        /// De la llave solo se ven los últimos cuatro caracteres.
+        /// </remarks>
         [HttpGet]
         [Route("config/{tenant}")]
         public async Task<IActionResult> GetConfig(string tenant)

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.OpenApi.Models;
+using Signio.API.Documentacion;
 using Signio.API.Handlers;
 using Signio.API.Models;
 using Signio.Models;
@@ -51,36 +51,8 @@ namespace Signio.API
             services.AddHostedService<PrecargaConfigGupshup>();
 
             
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "SIGNIO API" });
-                c.AddSecurityDefinition("basic", new OpenApiSecurityScheme
-                {
-                    Name = "Authorization",
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "basic",
-                    In = ParameterLocation.Header,
-                    Description = "Basic Auth Header"
-                });
-
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                          Reference = new OpenApiReference
-                          {
-                           Type = ReferenceType.SecurityScheme,
-                           Id = "basic"
-                           }
-                          },
-                        new string[]{ }
-                    }
-                 });
-
-                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-                c.IncludeXmlComments(xmlPath);
-            });
+            // Documentacion: pagina en /docs y contrato en /swagger/v1/swagger.json. Ver Documentacion/README.md
+            services.AddDocumentacion();
 
             services.AddControllers();
             services.AddCors(c =>
@@ -97,8 +69,7 @@ namespace Signio.API
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseSwagger();
-            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Signio.API v1"));
+            app.UseDocumentacion();
 
             app.UseHttpsRedirection();
 
@@ -109,6 +80,7 @@ namespace Signio.API
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapDocumentacion();
             });
         }
     }

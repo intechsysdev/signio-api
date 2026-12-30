@@ -16,12 +16,12 @@ namespace Signio.API.Models.Data
         public string MensajeFin { get; set; }
 
         /// <summary>
-        /// Por donde envia el servicio Windows la invitacion: SMS (por defecto),
+        /// Por donde envía el servicio la invitación: SMS (por defecto),
         /// WHATSAPP (si WhatsApp falla, cae a SMS) o AMBOS.
         /// </summary>
         public string CanalEnvio { get; set; }
 
-        /// <summary>Plantilla de WhatsApp (Name en Data/WhatsappTemplates.json). Por defecto onboarding_inicio.</summary>
+        /// <summary>Plantilla de WhatsApp (campo Name). Por defecto onboarding_inicio.</summary>
         public string PlantillaWhatsApp { get; set; }
     }
 }

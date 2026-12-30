@@ -12,10 +12,7 @@ using System.Threading.Tasks;
 
 namespace Signio.API.Controllers
 {
-    /// <summary>
-    /// Controlador WebHook que recibe los eventos que envia Gupshup: cambios de estado
-    /// de los mensajes de WhatsApp y mensajes entrantes de los usuarios.
-    /// </summary>
+    /// <summary>Avisos que envía Gupshup: entregas, lecturas y mensajes recibidos.</summary>
     [AllowAnonymous]
     [Route("api/[controller]")]
     [ApiController]
@@ -35,10 +32,10 @@ namespace Signio.API.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Verificacion de la url del webhook. Gupshup consulta este endpoint al
-        /// registrar el callback en el App.
-        /// </summary>
+        /// <summary>Comprobar que la dirección responde</summary>
+        /// <remarks>
+        /// Gupshup la consulta al registrar la dirección de avisos. Siempre responde `status` en `ok`.
+        /// </remarks>
         [HttpGet]
         [Route("webhook")]
         [Route("webhook/{tenant}")]
@@ -47,24 +44,37 @@ namespace Signio.API.Controllers
             return Ok(new { status = "ok", tenant });
         }
 
-        /// <summary>
-        /// Recibe los eventos de Gupshup. El tenant se resuelve por el nombre del App
-        /// que viene en el evento, usando el mapeo configurado en appsettings.
-        /// </summary>
+        /// <summary>Recibir un aviso de Gupshup</summary>
+        /// <remarks>
+        /// Lo llama Gupshup. Reconoce la compañía por el nombre de la aplicación (`app`) y, si es un aviso de
+        /// entrega (`message-event`), actualiza el estado del cliente:
+        ///
+        /// - enviado o fallido: `P`
+        /// - entregado: `E`
+        /// - leído: `O`
+        ///
+        /// Responde 200 aunque no pueda procesarlo, para que Gupshup no desactive la dirección. Revise
+        /// `handled` y `detail`. Si hay un token configurado, debe llegar en el encabezado `X-Gupshup-Token` o
+        /// en el parámetro `token`; si no coincide, responde 401.
+        /// </remarks>
         [HttpPost]
         [Route("webhook")]
+        [ProducesResponseType(typeof(GupshupWebhookResult), 200)]
+        [ProducesResponseType(401)]
         public IActionResult Webhook([FromBody] GupshupWebhookEvent webhookEvent)
         {
             return Process(webhookEvent, null);
         }
 
-        /// <summary>
-        /// Recibe los eventos de Gupshup forzando el tenant por ruta. Se usa cuando
-        /// cada tenant registra su propia url de callback en Gupshup.
-        /// </summary>
-        /// <param string="tenant"></param>
+        /// <summary>Recibir un aviso de Gupshup para una compañía</summary>
+        /// <remarks>
+        /// Funciona igual que `gupshup/webhook`, pero la compañía se toma de la dirección y no del nombre de la
+        /// aplicación. Úselo cuando cada compañía registra su propia dirección en Gupshup.
+        /// </remarks>
         [HttpPost]
         [Route("webhook/{tenant}")]
+        [ProducesResponseType(typeof(GupshupWebhookResult), 200)]
+        [ProducesResponseType(401)]
         public IActionResult Webhook(string tenant, [FromBody] GupshupWebhookEvent webhookEvent)
         {
             return Process(webhookEvent, tenant);

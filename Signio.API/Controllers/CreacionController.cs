@@ -15,9 +15,7 @@ using System.Threading.Tasks;
 
 namespace Signio.API.Controllers
 {
-    /// <summary>
-    /// Controlador para proceso de consulta de clientes para enviar mensajes de Texto 
-    /// </summary>
+    /// <summary>Clientes por vincular: a quién se le envía la invitación y en qué va.</summary>
     [Authorize]
     [Route("api/v1/[controller]")]
     [ApiController]
@@ -29,10 +27,13 @@ namespace Signio.API.Controllers
             _creacionData = creacionData;
             _securityStrings = securityStrings.Value;
         }
-        /// <summary>
-        /// Listar los clientes que tienen el campo estado en null o vacio
-        /// </summary>
-        /// <param string="tenant"></param>   
+        /// <summary>Listar los clientes pendientes de invitación</summary>
+        /// <remarks>
+        /// Devuelve los clientes que todavía no tienen estado, es decir, a los que no se les ha enviado nada.
+        /// Los espacios repetidos se quitan y los campos vacíos llegan como `""`.
+        ///
+        /// El servicio de envíos la consulta en cada ciclo.
+        /// </remarks>
         [HttpGet]
         [Route("GetList/{tenant}")]
         public List<OnbCreacionE> GetList(string tenant)
@@ -42,11 +43,20 @@ namespace Signio.API.Controllers
             List<OnbCreacionE> lista = _creacionData.GetList();
             return JsonSerializer.Deserialize<List<OnbCreacionE>>(responseJson);
         }
-        /// <summary>
-        /// Método para actualizar el campo de estado y messageId del registro con el fin
-        /// de identificar los cambios de estado que tiene el mensaje luego de ser enviado por SMS.
-        /// </summary>
-        /// <param string="tenant"></param>  
+        /// <summary>Guardar el envío y el estado de un cliente</summary>
+        /// <remarks>
+        /// Guarda el identificador del mensaje y el estado del cliente. Con ese identificador se reconocen
+        /// después los avisos de entrega.
+        ///
+        /// Estados:
+        ///
+        /// - `P`: enviado, pendiente de entrega.
+        /// - `E`: entregado.
+        /// - `O`: abierto.
+        ///
+        /// Devuelve las filas actualizadas. `0` significa que no encontró al cliente **o** que hubo un error al
+        /// guardar.
+        /// </remarks>
         [HttpPut]
         [Route("UpdateState/{tenant}/{obc_compania}/{obc_codigocliente}/{obc_mensajeid}/{obc_estado}")]
         public int UpdateState(string tenant,string obc_compania, string obc_codigocliente, string obc_mensajeid, string obc_estado, string obc_numeroonbase)
@@ -55,10 +65,10 @@ namespace Signio.API.Controllers
             return _creacionData.UpdateState(obc_compania, obc_codigocliente, obc_mensajeid, obc_estado,obc_numeroonbase);
         }
 
-        /// <summary>
-        /// Método para listar todos los clientes
-        /// </summary>
-        /// <param string="tenant"></param>  
+        /// <summary>Listar todos los clientes</summary>
+        /// <remarks>
+        /// Devuelve todos los clientes de la compañía, con cualquier estado. Puede ser una respuesta grande.
+        /// </remarks>
         [HttpGet]
         [Route("GetListAll")]
         public List<OnbCreacionE> GetListAll(string tenant)
@@ -67,6 +77,14 @@ namespace Signio.API.Controllers
             return _creacionData.GetListAll();
         }
 
+        /// <summary>Consultar la configuración de envío de una compañía</summary>
+        /// <remarks>
+        /// Devuelve el remitente, los textos del mensaje, el canal (`canalEnvio`: `SMS`, `WHATSAPP` o `AMBOS`)
+        /// y la plantilla de WhatsApp.
+        ///
+        /// Incluye los tokens de los proveedores: no la muestre ni la guarde en registros. Responde 204 si la
+        /// compañía no está configurada.
+        /// </remarks>
         [HttpGet]
         [Route("GetListConfig/{tenant}")]
         public ConfigCompanyE GetListConfig(string tenant)

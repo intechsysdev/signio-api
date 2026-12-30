@@ -18,10 +18,10 @@ namespace Signio.Models.Gupshup
     /// </summary>
     public class GupshupApiResult
     {
-        /// <summary>Indica si Gupshup acepto la solicitud.</summary>
+        /// <summary>Indica si Gupshup aceptó la solicitud.</summary>
         public bool Success { get; set; }
 
-        /// <summary>Codigo http devuelto por Gupshup.</summary>
+        /// <summary>Código HTTP devuelto por Gupshup.</summary>
         public int HttpStatusCode { get; set; }
 
         /// <summary>Estado reportado por Gupshup. Ej: submitted.</summary>
@@ -30,19 +30,19 @@ namespace Signio.Models.Gupshup
         /// <summary>Identificador del mensaje generado por Gupshup.</summary>
         public string MessageId { get; set; }
 
-        /// <summary>Descripcion del error cuando la solicitud no fue aceptada.</summary>
+        /// <summary>Descripción del error cuando la solicitud no fue aceptada.</summary>
         public string ErrorMessage { get; set; }
 
-        /// <summary>Cuerpo original de la respuesta, util para diagnostico.</summary>
+        /// <summary>Cuerpo original de la respuesta, útil para diagnóstico.</summary>
         public string RawResponse { get; set; }
 
-        /// <summary>Plantilla efectivamente utilizada en el envio.</summary>
+        /// <summary>Plantilla efectivamente utilizada en el envío.</summary>
         public string TemplateId { get; set; }
 
-        /// <summary>Destino al que se envio el mensaje.</summary>
+        /// <summary>Destino al que se envió el mensaje.</summary>
         public string Destination { get; set; }
 
-        /// <summary>Dato de correlacion enviado por el consumidor del API.</summary>
+        /// <summary>Dato de correlación enviado por el consumidor del API.</summary>
         public string CallbackData { get; set; }
 
         public static GupshupApiResult Fail(string error, int httpStatusCode = 0, string raw = null)

@@ -6,8 +6,8 @@ using System.Text.Json.Serialization;
 namespace Signio.Models.Gupshup
 {
     /// <summary>
-    /// Evento que Gupshup envia al webhook configurado en el App.
-    /// El contenido de "payload" cambia segun el valor de "type".
+    /// Evento que Gupshup envía al webhook configurado en el App.
+    /// El contenido de "payload" cambia según el valor de "type".
     /// </summary>
     public class GupshupWebhookEvent
     {
@@ -17,7 +17,7 @@ namespace Signio.Models.Gupshup
         /// <summary>Marca de tiempo del evento en milisegundos.</summary>
         public long timestamp { get; set; }
 
-        /// <summary>Version del formato del webhook.</summary>
+        /// <summary>Versión del formato del webhook.</summary>
         public int version { get; set; }
 
         /// <summary>Tipo de evento: message, message-event, user-event, template-event, billing-event.</summary>
@@ -44,22 +44,22 @@ namespace Signio.Models.Gupshup
         /// </summary>
         public string type { get; set; }
 
-        /// <summary>Numero destino en los eventos de estado.</summary>
+        /// <summary>Número destino en los eventos de estado.</summary>
         public string destination { get; set; }
 
-        /// <summary>Numero origen en los mensajes entrantes.</summary>
+        /// <summary>Número origen en los mensajes entrantes.</summary>
         public string source { get; set; }
 
-        /// <summary>Nombre de la plantilla o del contacto segun el evento.</summary>
+        /// <summary>Nombre de la plantilla o del contacto según el evento.</summary>
         public string name { get; set; }
 
-        /// <summary>Codigo de error reportado por WhatsApp cuando el evento es failed.</summary>
+        /// <summary>Código de error reportado por WhatsApp cuando el evento es failed.</summary>
         public string code { get; set; }
 
-        /// <summary>Informacion del remitente en los mensajes entrantes.</summary>
+        /// <summary>Información del remitente en los mensajes entrantes.</summary>
         public GupshupWebhookSender sender { get; set; }
 
-        /// <summary>Contenido especifico del evento. Se conserva como json por la variedad de formatos.</summary>
+        /// <summary>Contenido específico del evento. Se conserva como JSON por la variedad de formatos.</summary>
         public JsonElement? payload { get; set; }
 
         /// <summary>Motivo del fallo cuando aplica.</summary>

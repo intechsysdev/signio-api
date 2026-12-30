@@ -13,9 +13,7 @@ using System.Threading.Tasks;
 
 namespace Signio.API.Controllers
 {
-    /// <summary>
-    /// Controlador WebHook para recibir las peticiones de cambios de estado de la mensajeria
-    /// </summary>
+    /// <summary>Avisos del proveedor de SMS (Infobip) sobre los mensajes enviados.</summary>
     [Route("api/[controller]")]
     [ApiController]
     public class smsController : ControllerBase
@@ -29,11 +27,16 @@ namespace Signio.API.Controllers
 
         }
 
-        /// <summary>
-        /// Método Callback que se encarga de cambiar el estado del messageId enviado por SMS
-        /// </summary>
+        /// <summary>Recibir la entrega de varios SMS</summary>
+        /// <remarks>
+        /// Lo llama Infobip con una lista de resultados. Por cada uno busca al cliente por `messageId` y cambia
+        /// su estado: `E` si `callbackData` es `SMS SIGNIO DELIVERED`; si no, `P`.
+        ///
+        /// Las dos primeras letras de `messageId` deben ser el código de la compañía.
+        /// </remarks>
         [HttpPost]
         [Route("advancedlist")]
+        [ProducesResponseType(typeof(bool), 200)]
         public IActionResult advancedlist([FromBody] Signio.Models.Results results)
         {
             List<result> ListStatus = results.results;
@@ -54,8 +57,16 @@ namespace Signio.API.Controllers
             return Ok(true);
         }
 
+        /// <summary>Recibir el aviso de un SMS</summary>
+        /// <remarks>
+        /// Lo llama Infobip con un solo aviso. Cambia el estado igual que `sms/advancedlist` y, además, lo deja
+        /// en `O` si el cliente abrió el enlace (`notificationType` en `CLICKED`).
+        ///
+        /// Las dos primeras letras de `messageId` deben ser el código de la compañía.
+        /// </remarks>
         [HttpPost]
         [Route("advanced")]
+        [ProducesResponseType(typeof(bool), 200)]
         public IActionResult advanced([FromBody] SMSNotifications notifications)
         {
 
